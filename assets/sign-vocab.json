@@ -1,0 +1,45 @@
+{
+  "static_signs": [
+    { "sign": "ILY",  "output": "I love you", "emoji": "🤟", "shape": "Thumb + index finger + pinky all extended simultaneously" },
+    { "sign": "GOOD", "output": "Good",        "emoji": "👍", "shape": "Thumb pointing up, all other fingers curled" },
+    { "sign": "BAD",  "output": "Bad",         "emoji": "👎", "shape": "Thumb pointing down, all other fingers curled" },
+    { "sign": "HELP", "output": "Help",        "emoji": "🆘", "shape": "Thumbs-up hand resting on flat open palm" },
+    { "sign": "FINE", "output": "Fine",        "emoji": "👌", "shape": "Open hand, thumb touches chest then moves forward" }
+  ],
+  "dynamic_signs": [
+    { "sign": "HELLO",       "output": "Hello",        "emoji": "👋",  "motion": "Open palm sweeps outward from forehead" },
+    { "sign": "THANK_YOU",   "output": "Thank you",    "emoji": "🙏",  "motion": "Flat hand touches chin then moves forward and down" },
+    { "sign": "PLEASE",      "output": "Please",       "emoji": "🙏",  "motion": "Open hand makes circular motion on chest" },
+    { "sign": "SORRY",       "output": "Sorry",        "emoji": "🙇",  "motion": "Fist makes clockwise circles on chest" },
+    { "sign": "YES",         "output": "Yes",          "emoji": "✅",  "motion": "Fist nods up and down like a head nod" },
+    { "sign": "NO",          "output": "No",           "emoji": "❌",  "motion": "Index + middle fingers snap laterally 2×" },
+    { "sign": "MORE",        "output": "More",         "emoji": "➕",  "motion": "Bent fingertips of both hands tap together" },
+    { "sign": "STOP",        "output": "Stop",         "emoji": "🛑",  "motion": "Flat hand chops sharply downward" },
+    { "sign": "WAIT",        "output": "Wait",         "emoji": "⏸️", "motion": "Both open hands wiggle fingers in place" },
+    { "sign": "AGAIN",       "output": "Again",        "emoji": "🔁",  "motion": "Curved hand arcs downward to touch flat palm" },
+    { "sign": "UNDERSTAND",  "output": "Understand",   "emoji": "🧠",  "motion": "Index finger flicks upward from forehead" },
+    { "sign": "DONT_KNOW",   "output": "I don't know", "emoji": "🤷",  "motion": "B-hand sweeps away from forehead outward" },
+    { "sign": "WHAT",        "output": "What",         "emoji": "❓",  "motion": "Open fingers wiggle side to side" },
+    { "sign": "WHERE",       "output": "Where",        "emoji": "🏠",  "motion": "Index finger swings back and forth" },
+    { "sign": "MY",          "output": "My",           "emoji": "👤",  "motion": "Flat hand presses firmly to chest" },
+    { "sign": "YOUR",        "output": "Your",         "emoji": "👥",  "motion": "Flat hand pushes forward toward other person" },
+    { "sign": "HAPPY",       "output": "Happy",        "emoji": "😊",  "motion": "Open hand makes upward sweeping circles on chest" },
+    { "sign": "SAD",         "output": "Sad",          "emoji": "😢",  "motion": "Both hands with spread fingers slide down face" },
+    { "sign": "EAT",         "output": "Eat",          "emoji": "🍽️", "motion": "Bunched fingertips tap toward mouth" },
+    { "sign": "WATER",       "output": "Water",        "emoji": "💧",  "motion": "W-hand (3 fingers up) taps chin twice" },
+    { "sign": "SCHOOL",      "output": "School",       "emoji": "🏫",  "motion": "One flat hand claps down onto other palm twice" },
+    { "sign": "PHONE",       "output": "Phone",        "emoji": "📱",  "motion": "Y-hand (thumb + pinky) held to ear for 0.5s" },
+    { "sign": "FRIEND",      "output": "Friend",       "emoji": "🤝",  "motion": "Index fingers hook together and swap" },
+    { "sign": "FAMILY",      "output": "Family",       "emoji": "👨‍👩‍👧","motion": "F-hand (thumb+index circle) makes outward arc" },
+    { "sign": "LOVE",        "output": "Love",         "emoji": "❤️",  "motion": "Both arms cross over chest (hug gesture)" }
+  ],
+  "fingerspelling": {
+    "description": "Sign each letter individually. SignBridge reads them one by one and builds words.",
+    "letters": "A B C D E F G H I J K L M N O P Q R S T U V W X Y Z",
+    "special": {
+      "SPACE": "Open palm (all 5 fingers extended) — commits the current word",
+      "DEL":   "Tight fist — deletes the last letter",
+      "ILY":   "Thumb + index + pinky out simultaneously — shortcut for 'I love you'"
+    }
+  }
+}

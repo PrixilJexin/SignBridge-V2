@@ -1,0 +1,882 @@
+/**
+ * SignBridge — Overlay Styles
+ *
+ * All selectors are namespaced under #sb-overlay to avoid conflicts
+ * with Google Meet and Zoom stylesheets.
+ *
+ * Design language:
+ *  - Dark glassmorphism with backdrop-filter blur
+ *  - Purple (#8b5cf6) / teal (#14b8a6) accent palette
+ *  - Inter font (loaded via Google Fonts in overlay.js)
+ *  - Smooth micro-animations throughout
+ *  - Custom scrollbar for transcript panel
+ */
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   RESET SCOPE — prevent page styles leaking in
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#sb-overlay,
+#sb-overlay * {
+  box-sizing: border-box;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  list-style: none;
+  text-decoration: none;
+  color: inherit;
+  background: transparent;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ROOT OVERLAY PANEL
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#sb-overlay {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483640;
+  width: 320px;
+  max-height: 90vh;
+  overflow: hidden;
+
+  /* Glassmorphism */
+  background: rgba(10, 6, 24, 0.88);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+
+  /* Border */
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  border-radius: 18px;
+
+  /* Shadow + glow */
+  box-shadow:
+    0 0 0 1px rgba(139, 92, 246, 0.08),
+    0 8px 32px rgba(0, 0, 0, 0.60),
+    0 0 60px rgba(139, 92, 246, 0.12);
+
+  /* Entrance animation */
+  animation: sb-slide-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+
+  /* Allow dragging without text selection */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@keyframes sb-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ── Paused state ── */
+#sb-overlay.sb-paused {
+  opacity: 0.6;
+  filter: grayscale(50%);
+}
+
+/* ── Minimized state ── */
+#sb-overlay.sb-minimized {
+  border-radius: 14px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   HEADER
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#sb-overlay .sb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 11px;
+  cursor: grab;
+  border-bottom: 1px solid rgba(139, 92, 246, 0.18);
+  background: rgba(139, 92, 246, 0.08);
+  border-radius: 18px 18px 0 0;
+  transition: background 0.2s;
+}
+
+#sb-overlay .sb-header:active {
+  cursor: grabbing;
+  background: rgba(139, 92, 246, 0.13);
+}
+
+#sb-overlay .sb-logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+#sb-overlay .sb-logo-icon {
+  font-size: 22px;
+  line-height: 1;
+  filter: drop-shadow(0 0 6px rgba(192, 132, 252, 0.8));
+  animation: sb-float 3s ease-in-out infinite;
+}
+
+@keyframes sb-float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-2px); }
+}
+
+#sb-overlay .sb-logo-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+#sb-overlay .sb-brand {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: linear-gradient(135deg, #c4b5fd 0%, #818cf8 50%, #67e8f9 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+#sb-overlay .sb-tagline {
+  font-size: 10px;
+  font-weight: 400;
+  color: rgba(196, 181, 253, 0.60);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+#sb-overlay .sb-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ICON BUTTONS
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#sb-overlay .sb-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(196, 181, 253, 0.75);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.15s;
+}
+
+#sb-overlay .sb-icon-btn:hover {
+  background: rgba(139, 92, 246, 0.25);
+  color: #c4b5fd;
+  transform: scale(1.08);
+}
+
+#sb-overlay .sb-icon-btn:active {
+  transform: scale(0.95);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   TOGGLE SWITCH
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#sb-overlay .sb-toggle {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+
+#sb-overlay .sb-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+#sb-overlay .sb-toggle-track {
+  display: block;
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  transition: background 0.25s;
+  position: relative;
+}
+
+#sb-overlay .sb-toggle input:checked + .sb-toggle-track {
+  background: linear-gradient(135deg, #7c3aed, #06b6d4);
+}
+
+#sb-overlay .sb-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#sb-overlay .sb-toggle input:checked + .sb-toggle-track .sb-toggle-thumb {
+  transform: translateX(16px);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   BODY
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#sb-overlay .sb-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-height: calc(90vh - 54px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(139, 92, 246, 0.4) transparent;
+}
+
+#sb-overlay .sb-body::-webkit-scrollbar {
+  width: 4px;
+}
+
+#sb-overlay .sb-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#sb-overlay .sb-body::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.4);
+  border-radius: 2px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   SKELETON CAMERA CANVAS
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#sb-overlay .sb-camera-wrap {
+  position: relative;
+  margin: 12px 12px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(139, 92, 246, 0.20);
+  background: rgba(5, 3, 15, 0.8);
+  flex-shrink: 0;
+}
+
+#sb-overlay #sb-skeleton-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 280 / 180;
+  border-radius: 12px;
+}
+
+#sb-overlay .sb-camera-badge {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: rgba(10, 6, 24, 0.80);
+  backdrop-filter: blur(8px);
+  font-size: 10px;
+  font-weight: 500;
+  color: rgba(196, 181, 253, 0.85);
+  letter-spacing: 0.03em;
+}
+
+#sb-overlay .sb-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6b7280;
+  flex-shrink: 0;
+  transition: background 0.3s;
+}
+
+#sb-overlay .sb-badge-dot.sb-dot-active {
+  background: #4ade80;
+  box-shadow: 0 0 6px rgba(74, 222, 128, 0.7);
+  animation: sb-pulse-dot 2s ease-in-out infinite;
+}
+
+#sb-overlay .sb-badge-dot.sb-dot-waiting {
+  background: #fbbf24;
+  box-shadow: 0 0 6px rgba(251, 191, 36, 0.5);
+}
+
+@keyframes sb-pulse-dot {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.55; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   GESTURE PANEL
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#sb-overlay .sb-gesture-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(139, 92, 246, 0.12);
+}
+
+#sb-overlay .sb-gesture-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(109, 40, 217, 0.30), rgba(6, 182, 212, 0.20));
+  border: 1.5px solid rgba(139, 92, 246, 0.40);
+  flex-shrink: 0;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+#sb-overlay .sb-gesture-badge.sb-badge-pop {
+  animation: sb-badge-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes sb-badge-pop {
+  0%   { transform: scale(1); box-shadow: 0 0 0 rgba(139, 92, 246, 0); }
+  50%  { transform: scale(1.18); box-shadow: 0 0 20px rgba(139, 92, 246, 0.6); }
+  100% { transform: scale(1); box-shadow: 0 0 0 rgba(139, 92, 246, 0); }
+}
+
+#sb-overlay .sb-gesture-letter {
+  font-size: 30px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #e9d5ff, #67e8f9);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+
+#sb-overlay .sb-gesture-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+#sb-overlay .sb-gesture-status {
+  font-size: 11px;
+  color: rgba(196, 181, 253, 0.65);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#sb-overlay .sb-conf-bar-wrap {
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+#sb-overlay .sb-conf-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 3px;
+  background: hsl(120, 75%, 58%);
+  transition: width 0.25s ease, background 0.4s ease;
+}
+
+#sb-overlay .sb-conf-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: rgba(196, 181, 253, 0.50);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   WORD BUILDING ROW
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#sb-overlay .sb-word-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(139, 92, 246, 0.12);
+  background: rgba(139, 92, 246, 0.05);
+}
+
+#sb-overlay .sb-word-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(196, 181, 253, 0.45);
+  flex-shrink: 0;
+}
+
+#sb-overlay .sb-word-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: #c4b5fd;
+  letter-spacing: 0.08em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   TRANSCRIPT SECTION
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#sb-overlay .sb-transcript-section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#sb-overlay .sb-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid rgba(139, 92, 246, 0.10);
+}
+
+#sb-overlay .sb-section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: rgba(196, 181, 253, 0.60);
+}
+
+#sb-overlay .sb-section-title svg {
+  opacity: 0.7;
+  color: rgba(196, 181, 253, 0.60);
+}
+
+#sb-overlay .sb-transcript-btns {
+  display: flex;
+  gap: 4px;
+}
+
+#sb-overlay .sb-transcript-panel {
+  height: 140px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(139, 92, 246, 0.35) transparent;
+}
+
+#sb-overlay .sb-transcript-panel::-webkit-scrollbar {
+  width: 3px;
+}
+
+#sb-overlay .sb-transcript-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#sb-overlay .sb-transcript-panel::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.35);
+  border-radius: 2px;
+}
+
+#sb-overlay .sb-transcript-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 11px;
+  color: rgba(196, 181, 253, 0.30);
+  text-align: center;
+  font-style: italic;
+}
+
+/* ── Transcript entries ── */
+
+#sb-overlay .sb-transcript-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(139, 92, 246, 0.08);
+  border: 1px solid rgba(139, 92, 246, 0.15);
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+#sb-overlay .sb-entry-word {
+  background: rgba(6, 182, 212, 0.08);
+  border-color: rgba(6, 182, 212, 0.20);
+}
+
+#sb-overlay .sb-entry-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: #c4b5fd;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+
+#sb-overlay .sb-entry-word .sb-entry-text {
+  color: #67e8f9;
+}
+
+#sb-overlay .sb-entry-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+#sb-overlay .sb-entry-conf {
+  font-size: 9px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(139, 92, 246, 0.20);
+  color: rgba(196, 181, 253, 0.70);
+}
+
+#sb-overlay .sb-entry-time {
+  font-size: 9px;
+  color: rgba(196, 181, 253, 0.35);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   FOOTER — mode toggle + TTS
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#sb-overlay .sb-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-top: 1px solid rgba(139, 92, 246, 0.12);
+  background: rgba(139, 92, 246, 0.04);
+  border-radius: 0 0 18px 18px;
+}
+
+#sb-overlay .sb-mode-group {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+}
+
+#sb-overlay .sb-mode-btn {
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(196, 181, 253, 0.50);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  white-space: nowrap;
+  background: transparent;
+}
+
+#sb-overlay .sb-mode-btn.active {
+  background: linear-gradient(135deg, rgba(109, 40, 217, 0.60), rgba(6, 182, 212, 0.40));
+  color: #e9d5ff;
+  box-shadow: 0 2px 8px rgba(109, 40, 217, 0.30);
+}
+
+#sb-overlay .sb-mode-btn:hover:not(.active) {
+  background: rgba(139, 92, 246, 0.15);
+  color: rgba(196, 181, 253, 0.80);
+}
+
+/* ── TTS button special color ── */
+
+#sb-overlay .sb-tts-btn {
+  width: 32px;
+  height: 32px;
+}
+
+#sb-overlay .sb-tts-btn svg {
+  transition: color 0.2s;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   CONFIDENCE BAR — threshold-based colours (overrides inline fallback)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#sb-overlay .sb-conf-bar {
+  /* Base transition — colour and width animate smoothly */
+  transition: width 0.25s ease, background-color 0.30s ease;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   ZOOM DESKTOP BANNER
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#sb-overlay .sb-desktop-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 12px 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(251, 191, 36, 0.09);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  color: rgba(253, 224, 132, 0.88);
+  font-size: 11px;
+  line-height: 1.5;
+  animation: sb-slide-in 0.3s ease-out;
+}
+
+#sb-overlay .sb-desktop-banner[hidden] {
+  display: none;
+}
+
+#sb-overlay .sb-desktop-banner svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: #fbbf24;
+}
+
+#sb-overlay .sb-desktop-banner strong {
+  color: #fde68a;
+  font-weight: 600;
+}
+
+#sb-overlay .sb-desktop-banner code {
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  color: #67e8f9;
+  background: rgba(103, 232, 249, 0.10);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   NOTHING RESET TOAST
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#sb-overlay .sb-reset-toast {
+  position: absolute;
+  top: 56px;       /* just below the header */
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 10;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+#sb-overlay .sb-reset-toast[hidden] {
+  display: none;
+}
+
+#sb-overlay .sb-reset-toast.sb-toast-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   WORD ROW — reset flash animation
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#sb-overlay .sb-word-row.sb-word-reset-flash {
+  animation: sb-reset-flash 0.55s ease-out;
+}
+
+@keyframes sb-reset-flash {
+  0%   { background: rgba(239, 68, 68, 0.25); border-color: rgba(239, 68, 68, 0.40); }
+  60%  { background: rgba(239, 68, 68, 0.12); }
+  100% { background: rgba(139, 92, 246, 0.05); border-color: rgba(139, 92, 246, 0.12); }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   SIGN COMMIT TOAST (teal — dynamic signs)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#sb-overlay .sb-sign-toast {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 20px;
+  background: rgba(20, 184, 166, 0.20);
+  border: 1px solid rgba(20, 184, 166, 0.45);
+  color: #5eead4;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  z-index: 11;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  letter-spacing: 0.03em;
+}
+
+#sb-overlay .sb-sign-toast[hidden] { display: none; }
+
+#sb-overlay .sb-sign-toast.sb-toast-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  animation: sb-sign-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes sb-sign-pop {
+  0%   { transform: translateX(-50%) scale(0.85) translateY(-4px); }
+  60%  { transform: translateX(-50%) scale(1.05) translateY(2px); }
+  100% { transform: translateX(-50%) scale(1) translateY(0); }
+}
+
+#sb-overlay .sb-sign-toast-emoji {
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   RECOGNITION MODE BAR (Both / Signs / Spell tabs)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#sb-overlay .sb-recog-bar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 4px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 9px;
+  border: 1px solid rgba(139, 92, 246, 0.12);
+  flex-shrink: 0;
+}
+
+#sb-overlay .sb-recog-label {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(196, 181, 253, 0.40);
+  padding: 0 3px;
+  flex-shrink: 0;
+}
+
+#sb-overlay .sb-recog-btn {
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(196, 181, 253, 0.50);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  white-space: nowrap;
+  background: transparent;
+  border: none;
+}
+
+#sb-overlay .sb-recog-btn.active {
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.35), rgba(6, 182, 212, 0.25));
+  color: #5eead4;
+}
+
+#sb-overlay .sb-recog-btn:hover:not(.active) {
+  background: rgba(20, 184, 166, 0.12);
+  color: rgba(94, 234, 212, 0.80);
+}
+
+#sb-overlay .sb-vocab-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: rgba(196, 181, 253, 0.40);
+  transition: color 0.2s, background 0.2s;
+  flex-shrink: 0;
+  margin-left: 1px;
+}
+
+#sb-overlay .sb-vocab-btn:hover {
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.15);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   SIGN TRANSCRIPT ENTRIES (teal — whole-word signs)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+#sb-overlay .sb-entry-sign {
+  background: rgba(20, 184, 166, 0.08);
+  border-color: rgba(20, 184, 166, 0.28);
+  animation: sb-sign-entry-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes sb-sign-entry-in {
+  0%   { opacity: 0; transform: translateY(6px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+#sb-overlay .sb-entry-sign .sb-entry-text {
+  color: #2dd4bf;
+  font-size: 14px;
+}
+
+/* Full-footer layout (mode bars side by side) */
+#sb-overlay .sb-footer {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#sb-overlay .sb-entry-corrected {
+  border-color: rgba(20, 184, 166, 0.28);
+  background: rgba(20, 184, 166, 0.06);
+}
+
+#sb-overlay .sb-corrected-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(20, 184, 166, 0.20);
+  color: #2dd4bf;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}

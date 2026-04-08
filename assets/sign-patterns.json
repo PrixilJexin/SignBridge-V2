@@ -1,0 +1,359 @@
+{
+  "HELLO": {
+    "posture":        { "th": true, "ix": true, "mi": true, "ri": true, "pi": true },
+    "postureRequired": true,
+    "motionAxes":    ["LATERAL"],
+    "minDisplacement": 0.11,
+    "maxVertDrift":  0.08,
+    "oscillate":     false,
+    "circular":      false,
+    "startZone":     ["forehead"],
+    "frameRange":    [8, 28],
+    "ttsOutput":     "Hello",
+    "emoji":         "👋",
+    "description":   "Open palm sweeps outward from forehead"
+  },
+
+  "THANK_YOU": {
+    "posture":        { "th": false, "ix": true, "mi": true, "ri": true, "pi": true },
+    "postureRequired": false,
+    "motionAxes":    ["DOWNWARD", "DIAGONAL"],
+    "minDisplacement": 0.08,
+    "oscillate":     false,
+    "circular":      false,
+    "startZone":     ["forehead", "chin"],
+    "frameRange":    [8, 25],
+    "ttsOutput":     "Thank you",
+    "emoji":         "🙏",
+    "description":   "Flat hand touches chin then moves forward and down"
+  },
+
+  "PLEASE": {
+    "posture":        { "th": true, "ix": true, "mi": true, "ri": true, "pi": true },
+    "postureRequired": true,
+    "motionAxes":    ["CIRCULAR"],
+    "minDisplacement": 0.04,
+    "oscillate":     false,
+    "circular":      true,
+    "startZone":     ["chin", "chest"],
+    "frameRange":    [12, 30],
+    "ttsOutput":     "Please",
+    "emoji":         "🙏",
+    "description":   "Open hand makes circular motion on chest"
+  },
+
+  "SORRY": {
+    "posture":        { "th": false, "ix": false, "mi": false, "ri": false, "pi": false },
+    "postureRequired": true,
+    "motionAxes":    ["CIRCULAR"],
+    "minDisplacement": 0.04,
+    "oscillate":     false,
+    "circular":      true,
+    "startZone":     ["chin", "chest"],
+    "frameRange":    [12, 30],
+    "ttsOutput":     "Sorry",
+    "emoji":         "🙇",
+    "description":   "Fist makes clockwise circles on chest"
+  },
+
+  "YES": {
+    "posture":        { "th": false, "ix": false, "mi": false, "ri": false, "pi": false },
+    "postureRequired": true,
+    "motionAxes":    ["OSCILLATE_Y"],
+    "minDisplacement": 0.04,
+    "oscillate":     true,
+    "circular":      false,
+    "startZone":     ["forehead", "chin", "neutral"],
+    "frameRange":    [10, 28],
+    "ttsOutput":     "Yes",
+    "emoji":         "✅",
+    "description":   "Fist nods up and down (like a head nod)"
+  },
+
+  "NO": {
+    "posture":        { "ix": true, "mi": true },
+    "postureRequired": false,
+    "motionAxes":    ["OSCILLATE_X"],
+    "minDisplacement": 0.04,
+    "oscillate":     true,
+    "circular":      false,
+    "startZone":     ["forehead", "chin", "neutral"],
+    "frameRange":    [8, 25],
+    "ttsOutput":     "No",
+    "emoji":         "❌",
+    "description":   "Index and middle fingers snap shut to thumb, laterally"
+  },
+
+  "MORE": {
+    "posture":        { "th": false, "ix": false, "mi": false, "ri": false, "pi": false },
+    "postureRequired": false,
+    "motionAxes":    ["STATIONARY", "DIAGONAL", "OSCILLATE_Y"],
+    "minDisplacement": 0.01,
+    "oscillate":     false,
+    "circular":      false,
+    "twoHandConverge": true,
+    "startZone":     ["chin", "chest", "neutral"],
+    "frameRange":    [8, 25],
+    "ttsOutput":     "More",
+    "emoji":         "➕",
+    "description":   "Bent fingertips of both hands tap together"
+  },
+
+  "STOP": {
+    "posture":        { "th": true, "ix": true, "mi": true, "ri": true, "pi": true },
+    "postureRequired": true,
+    "motionAxes":    ["DOWNWARD"],
+    "minDisplacement": 0.10,
+    "oscillate":     false,
+    "circular":      false,
+    "startZone":     ["neutral", "chin"],
+    "frameRange":    [5, 18],
+    "ttsOutput":     "Stop",
+    "emoji":         "🛑",
+    "description":   "Flat hand chops sharply downward into palm"
+  },
+
+  "WAIT": {
+    "posture":        { "th": true, "ix": true, "mi": true, "ri": true, "pi": true },
+    "postureRequired": false,
+    "motionAxes":    ["OSCILLATE_X", "OSCILLATE_Y"],
+    "minDisplacement": 0.03,
+    "oscillate":     true,
+    "circular":      false,
+    "startZone":     ["neutral", "chest"],
+    "frameRange":    [12, 30],
+    "ttsOutput":     "Wait",
+    "emoji":         "⏸️",
+    "description":   "Both open hands wiggle fingers in place"
+  },
+
+  "AGAIN": {
+    "posture":        { "th": false, "ix": true, "mi": true, "ri": true, "pi": false },
+    "postureRequired": false,
+    "motionAxes":    ["DOWNWARD", "DIAGONAL"],
+    "minDisplacement": 0.07,
+    "oscillate":     false,
+    "circular":      false,
+    "startZone":     ["neutral", "chin"],
+    "frameRange":    [8, 22],
+    "ttsOutput":     "Again",
+    "emoji":         "🔁",
+    "description":   "Curved hand arcs downward to touch flat palm"
+  },
+
+  "UNDERSTAND": {
+    "posture":        { "th": false, "ix": true, "mi": false, "ri": false, "pi": false },
+    "postureRequired": true,
+    "motionAxes":    ["UPWARD", "LATERAL"],
+    "minDisplacement": 0.06,
+    "oscillate":     false,
+    "circular":      false,
+    "startZone":     ["forehead", "chin"],
+    "frameRange":    [6, 18],
+    "ttsOutput":     "Understand",
+    "emoji":         "🧠",
+    "description":   "Index finger flicks upward from forehead"
+  },
+
+  "DONT_KNOW": {
+    "posture":        { "th": true, "ix": true, "mi": true, "ri": true, "pi": true },
+    "postureRequired": true,
+    "motionAxes":    ["LATERAL", "DIAGONAL"],
+    "minDisplacement": 0.10,
+    "oscillate":     false,
+    "circular":      false,
+    "startZone":     ["forehead"],
+    "frameRange":    [8, 25],
+    "ttsOutput":     "I don't know",
+    "emoji":         "🤷",
+    "description":   "B-hand sweeps away from forehead, palm facing out"
+  },
+
+  "WHAT": {
+    "posture":        { "th": true, "ix": true, "mi": true, "ri": true, "pi": true },
+    "postureRequired": false,
+    "motionAxes":    ["OSCILLATE_X"],
+    "minDisplacement": 0.03,
+    "oscillate":     true,
+    "circular":      false,
+    "startZone":     ["neutral", "chin"],
+    "frameRange":    [8, 25],
+    "ttsOutput":     "What",
+    "emoji":         "❓",
+    "description":   "Open fingers wiggle side to side"
+  },
+
+  "WHERE": {
+    "posture":        { "th": false, "ix": true, "mi": false, "ri": false, "pi": false },
+    "postureRequired": true,
+    "motionAxes":    ["OSCILLATE_X"],
+    "minDisplacement": 0.04,
+    "oscillate":     true,
+    "circular":      false,
+    "startZone":     ["neutral", "chin"],
+    "frameRange":    [8, 25],
+    "ttsOutput":     "Where",
+    "emoji":         "🏠",
+    "description":   "Index finger swings back and forth"
+  },
+
+  "MY": {
+    "posture":        { "th": true, "ix": true, "mi": true, "ri": true, "pi": true },
+    "postureRequired": true,
+    "motionAxes":    ["STATIONARY", "DIAGONAL"],
+    "minDisplacement": 0.01,
+    "maxDisplacement": 0.07,
+    "oscillate":     false,
+    "circular":      false,
+    "startZone":     ["chest"],
+    "frameRange":    [5, 18],
+    "ttsOutput":     "My",
+    "emoji":         "👤",
+    "description":   "Flat hand presses firmly to chest"
+  },
+
+  "YOUR": {
+    "posture":        { "th": true, "ix": true, "mi": true, "ri": true, "pi": true },
+    "postureRequired": true,
+    "motionAxes":    ["LATERAL", "DIAGONAL", "STATIONARY"],
+    "minDisplacement": 0.06,
+    "oscillate":     false,
+    "circular":      false,
+    "startZone":     ["neutral", "chin"],
+    "frameRange":    [5, 20],
+    "ttsOutput":     "Your",
+    "emoji":         "👥",
+    "description":   "Flat hand pushes forward toward the other person"
+  },
+
+  "HAPPY": {
+    "posture":        { "th": true, "ix": true, "mi": true, "ri": true, "pi": true },
+    "postureRequired": true,
+    "motionAxes":    ["CIRCULAR", "UPWARD"],
+    "minDisplacement": 0.05,
+    "oscillate":     false,
+    "circular":      true,
+    "startZone":     ["chest", "chin"],
+    "frameRange":    [12, 30],
+    "ttsOutput":     "Happy",
+    "emoji":         "😊",
+    "description":   "Open hand makes upward sweeping circles on chest"
+  },
+
+  "SAD": {
+    "posture":        { "th": true, "ix": true, "mi": true, "ri": true, "pi": true },
+    "postureRequired": false,
+    "motionAxes":    ["DOWNWARD"],
+    "minDisplacement": 0.12,
+    "oscillate":     false,
+    "circular":      false,
+    "startZone":     ["forehead", "chin"],
+    "frameRange":    [10, 28],
+    "ttsOutput":     "Sad",
+    "emoji":         "😢",
+    "description":   "Both hands with spread fingers slide down the face"
+  },
+
+  "EAT": {
+    "posture":        { "th": false, "ix": false, "mi": false, "ri": false, "pi": false },
+    "postureRequired": false,
+    "motionAxes":    ["STATIONARY", "OSCILLATE_Y"],
+    "minDisplacement": 0.01,
+    "oscillate":     true,
+    "circular":      false,
+    "startZone":     ["chin", "forehead"],
+    "frameRange":    [8, 22],
+    "ttsOutput":     "Eat",
+    "emoji":         "🍽️",
+    "description":   "Flat O-hand (fingertips bunched) taps toward mouth"
+  },
+
+  "WATER": {
+    "posture":        { "th": false, "ix": true, "mi": true, "ri": true, "pi": false },
+    "postureRequired": true,
+    "motionAxes":    ["OSCILLATE_Y", "STATIONARY"],
+    "minDisplacement": 0.01,
+    "oscillate":     true,
+    "circular":      false,
+    "startZone":     ["chin"],
+    "frameRange":    [8, 22],
+    "ttsOutput":     "Water",
+    "emoji":         "💧",
+    "description":   "W-hand (3 fingers) taps chin twice"
+  },
+
+  "SCHOOL": {
+    "posture":        { "th": true, "ix": true, "mi": true, "ri": true, "pi": true },
+    "postureRequired": false,
+    "motionAxes":    ["OSCILLATE_Y", "STATIONARY"],
+    "minDisplacement": 0.02,
+    "oscillate":     true,
+    "twoHandConverge": true,
+    "circular":      false,
+    "startZone":     ["neutral", "chin"],
+    "frameRange":    [8, 22],
+    "ttsOutput":     "School",
+    "emoji":         "🏫",
+    "description":   "One flat hand claps down onto other flat palm twice"
+  },
+
+  "PHONE": {
+    "posture":        { "th": true, "ix": false, "mi": false, "ri": false, "pi": true },
+    "postureRequired": true,
+    "motionAxes":    ["STATIONARY"],
+    "minDisplacement": 0.00,
+    "maxDisplacement": 0.06,
+    "oscillate":     false,
+    "circular":      false,
+    "startZone":     ["forehead"],
+    "frameRange":    [10, 30],
+    "ttsOutput":     "Phone",
+    "emoji":         "📱",
+    "description":   "Y-hand (thumb + pinky) held to ear — hold for 0.5 seconds"
+  },
+
+  "FRIEND": {
+    "posture":        { "th": false, "ix": true, "mi": false, "ri": false, "pi": false },
+    "postureRequired": true,
+    "motionAxes":    ["OSCILLATE_X", "DIAGONAL"],
+    "minDisplacement": 0.04,
+    "oscillate":     true,
+    "twoHandConverge": true,
+    "circular":      false,
+    "startZone":     ["neutral", "chin"],
+    "frameRange":    [8, 25],
+    "ttsOutput":     "Friend",
+    "emoji":         "🤝",
+    "description":   "Index fingers hook together and swap positions"
+  },
+
+  "FAMILY": {
+    "posture":        { "th": true, "ix": true, "mi": false, "ri": false, "pi": false },
+    "postureRequired": false,
+    "motionAxes":    ["CIRCULAR"],
+    "minDisplacement": 0.05,
+    "oscillate":     false,
+    "circular":      true,
+    "startZone":     ["neutral", "chin"],
+    "frameRange":    [12, 30],
+    "ttsOutput":     "Family",
+    "emoji":         "👨‍👩‍👧",
+    "description":   "F-hand (thumb + index circle) makes outward circular arc"
+  },
+
+  "LOVE": {
+    "posture":        { "th": false, "ix": false, "mi": false, "ri": false, "pi": false },
+    "postureRequired": false,
+    "motionAxes":    ["DIAGONAL", "STATIONARY"],
+    "minDisplacement": 0.01,
+    "maxDisplacement": 0.08,
+    "oscillate":     false,
+    "circular":      false,
+    "twoHandConverge": true,
+    "startZone":     ["chest"],
+    "frameRange":    [8, 25],
+    "ttsOutput":     "Love",
+    "emoji":         "❤️",
+    "description":   "Both arms cross over chest (hug gesture)"
+  }
+}

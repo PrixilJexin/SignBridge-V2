@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SignBridge Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+  <header class="popup-header">
+    <div class="popup-logo">
+      <span class="popup-logo-icon" aria-hidden="true">✋</span>
+      <div>
+        <h1 class="popup-title">SignBridge</h1>
+        <p class="popup-subtitle">ASL Recognition</p>
+      </div>
+    </div>
+    <div class="popup-status" id="popup-status">
+      <span class="status-dot" id="status-dot"></span>
+      <span id="status-label">Checking…</span>
+    </div>
+  </header>
+
+  <!-- Not on Meet/Zoom banner -->
+  <div class="not-active-banner" id="not-active-banner" hidden>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+    </svg>
+    <span>Open <strong>Google Meet</strong> or <strong>Zoom</strong> to activate SignBridge.</span>
+  </div>
+
+  <main class="popup-main" id="popup-main">
+
+    <!-- Master Toggle -->
+    <section class="setting-section toggle-section">
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <span class="toggle-label">Enable SignBridge</span>
+          <span class="toggle-desc">Show overlay and start recognition</span>
+        </div>
+        <label class="switch" aria-label="Enable SignBridge">
+          <input type="checkbox" id="toggle-enabled" checked>
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Recognition Settings -->
+    <section class="setting-section">
+      <h2 class="section-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        Recognition
+      </h2>
+
+      <div class="setting-row">
+        <label class="setting-label" for="slider-confidence">
+          Confidence Threshold
+          <span class="setting-hint">Minimum certainty before committing a gesture</span>
+        </label>
+        <div class="slider-wrap">
+          <input type="range" id="slider-confidence" min="50" max="97" step="1" value="75" aria-label="Confidence threshold percent">
+          <div class="slider-labels">
+            <span>50%</span>
+            <span id="conf-value-label" class="slider-value">75%</span>
+            <span>97%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <label class="setting-label" for="slider-hold">
+          Gesture Hold Frames
+          <span class="setting-hint">Frames gesture must persist before committing</span>
+        </label>
+        <div class="slider-wrap">
+          <input type="range" id="slider-hold" min="5" max="30" step="1" value="15" aria-label="Gesture hold frames">
+          <div class="slider-labels">
+            <span>5</span>
+            <span id="hold-value-label" class="slider-value">15</span>
+            <span>30</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- TTS Settings -->
+    <section class="setting-section">
+      <h2 class="section-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        </svg>
+        Text-to-Speech
+      </h2>
+
+      <div class="setting-row">
+        <label class="setting-label" for="select-voice">
+          Voice
+          <span class="setting-hint">Speech synthesis voice</span>
+        </label>
+        <select id="select-voice" class="popup-select" aria-label="TTS voice">
+          <option value="">Default system voice</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <label class="setting-label" for="slider-rate">
+          Speech Rate
+          <span class="setting-hint">Speed of text-to-speech output</span>
+        </label>
+        <div class="slider-wrap">
+          <input type="range" id="slider-rate" min="0.5" max="2.0" step="0.05" value="1.0" aria-label="Speech rate">
+          <div class="slider-labels">
+            <span>0.5×</span>
+            <span id="rate-value-label" class="slider-value">1.0×</span>
+            <span>2.0×</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Transcript Actions -->
+    <section class="setting-section">
+      <h2 class="section-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+        </svg>
+        Transcript
+      </h2>
+
+      <div class="button-row">
+        <button class="popup-btn popup-btn-outline" id="btn-export" aria-label="Export transcript as text file">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Export .txt
+        </button>
+        <button class="popup-btn popup-btn-danger" id="btn-clear" aria-label="Clear transcript">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          </svg>
+          Clear Transcript
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="popup-footer">
+    <span>SignBridge v1.0 — <a href="https://mediapipe.dev" target="_blank" rel="noopener" class="footer-link">MediaPipe</a> + WebSpeech</span>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-# SignBridge — Setup Script (PowerShell)
+# SignBridge -- Setup Script (PowerShell)
 # ============================================================
 # Run this ONCE before loading the extension in Chrome.
 # It creates placeholder icon PNGs and verifies the structure.
@@ -13,11 +13,10 @@ $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 
 Write-Host ""
-Write-Host "  ✋ SignBridge Setup" -ForegroundColor Magenta
-Write-Host "  ─────────────────────────────" -ForegroundColor DarkGray
+
 Write-Host ""
 
-# ── 1. Create required directories
+# -- 1. Create required directories
 $dirs = @(
     "icons",
     "models",
@@ -32,13 +31,13 @@ foreach ($d in $dirs) {
         New-Item -ItemType Directory -Path $path -Force | Out-Null
         Write-Host "  [+] Created $d" -ForegroundColor Cyan
     } else {
-        Write-Host "  [✓] $d" -ForegroundColor Green
+        Write-Host "  [x] $d" -ForegroundColor Green
     }
 }
 
 Write-Host ""
 
-# ── 2. Generate placeholder icon PNGs using .NET (no extra tools needed)
+# -- 2. Generate placeholder icon PNGs using .NET (no extra tools needed)
 # The extension requires 16x16, 48x48 and 128x128 PNG icons.
 # We generate minimal solid-color PNGs here; replace with real icons later.
 
@@ -83,13 +82,13 @@ foreach ($sz in $iconSizes) {
         New-PlaceholderIcon -path $iconPath -size $sz
         Write-Host "  [+] Generated icons\icon${sz}.png" -ForegroundColor Cyan
     } else {
-        Write-Host "  [✓] icons\icon${sz}.png exists" -ForegroundColor Green
+        Write-Host "  [x] icons\icon${sz}.png exists" -ForegroundColor Green
     }
 }
 
 Write-Host ""
 
-# ── 3. Verify all required source files exist
+# -- 3. Verify all required source files exist
 Write-Host "  Verifying source files..." -ForegroundColor DarkGray
 $required = @(
     "manifest.json",
@@ -110,9 +109,9 @@ $missing = @()
 foreach ($f in $required) {
     $fp = Join-Path $root $f
     if (Test-Path $fp) {
-        Write-Host "  [✓] $f" -ForegroundColor Green
+        Write-Host "  [+] $f" -ForegroundColor Green
     } else {
-        Write-Host "  [✗] MISSING: $f" -ForegroundColor Red
+        Write-Host "  [!] MISSING: $f" -ForegroundColor Red
         $missing += $f
     }
 }
@@ -120,15 +119,15 @@ foreach ($f in $required) {
 Write-Host ""
 
 if ($missing.Count -gt 0) {
-    Write-Host "  ⚠  $($missing.Count) file(s) missing — check the list above." -ForegroundColor Yellow
+    Write-Host "  [!] $($missing.Count) file(s) missing -- check the list above." -ForegroundColor Yellow
 } else {
-    Write-Host "  ─────────────────────────────" -ForegroundColor DarkGray
-    Write-Host "  ✅  Setup complete! Load SignBridge in Chrome:" -ForegroundColor Green
+    Write-Host "  -----------------------------" -ForegroundColor DarkGray
+    Write-Host "  [+] Setup complete! Load SignBridge in Chrome:" -ForegroundColor Green
     Write-Host ""
     Write-Host "    1. Open chrome://extensions" -ForegroundColor White
     Write-Host "    2. Enable Developer Mode (top-right toggle)" -ForegroundColor White
     Write-Host "    3. Click 'Load unpacked'" -ForegroundColor White
     Write-Host "    4. Select this folder: $root" -ForegroundColor Cyan
-    Write-Host "    5. Open Google Meet or Zoom — SignBridge activates automatically ✋" -ForegroundColor White
+    Write-Host "    5. Open Google Meet or Zoom -- SignBridge activates automatically [+]" -ForegroundColor White
     Write-Host ""
 }

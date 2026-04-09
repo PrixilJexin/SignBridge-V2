@@ -93,6 +93,7 @@ const SignBridgeOverlay = (() => {
 
     <!-- Camera + Skeleton Preview -->
     <div class="sb-camera-wrap" id="sb-camera-wrap">
+      <video id="sb-camera-video" autoplay muted playsinline aria-hidden="true"></video>
       <canvas id="sb-skeleton-canvas" width="280" height="180" aria-label="Hand skeleton preview"></canvas>
       <div class="sb-camera-badge" id="sb-camera-badge">
         <span class="sb-badge-dot" id="sb-badge-dot"></span>
@@ -204,10 +205,25 @@ const SignBridgeOverlay = (() => {
     SignBridgeTranscript.setPanel(document.getElementById('sb-transcript-panel'));
   };
 
+  // ── Safe Chrome API wrapper ───────────────────────────────────────────────────
+  // Guards against "Extension context invalidated" errors that occur when the
+  // extension is reloaded while the host page (Meet/Zoom) is still open.
+  // The page must be refreshed after reloading the extension to get a fresh context.
+
+  const _safeSet = (data) => {
+    try { chrome.storage.sync.set(data); } catch (_) {}
+  };
+  const _safeGet = (keys, cb) => {
+    try { chrome.storage.sync.get(keys, cb); } catch (_) { cb({}); }
+  };
+  const _safeMsg = (msg) => {
+    try { chrome.runtime.sendMessage(msg).catch(() => {}); } catch (_) {}
+  };
+
   // ── Persist / Restore ────────────────────────────────────────────────────────
 
   const _restoreState = () => {
-    chrome.storage.sync.get(
+    _safeGet(
       ['overlayX', 'overlayY', 'overlayEnabled', 'wordMode', 'ttsEnabled'],
       (s) => {
         if (s.overlayX != null) {
@@ -225,7 +241,7 @@ const SignBridgeOverlay = (() => {
 
   const _savePosition = () => {
     const r = rootEl.getBoundingClientRect();
-    chrome.storage.sync.set({ overlayX: r.left, overlayY: r.top });
+    _safeSet({ overlayX: r.left, overlayY: r.top });
   };
 
   const _clampX = (x) => Math.max(0, Math.min(x, window.innerWidth  - 320));
@@ -278,7 +294,7 @@ const SignBridgeOverlay = (() => {
     // Enable / Disable toggle
     document.getElementById('sb-enabled-toggle').addEventListener('change', (e) => {
       _setEnabled(e.target.checked);
-      chrome.storage.sync.set({ overlayEnabled: e.target.checked });
+      _safeSet({ overlayEnabled: e.target.checked });
       window.postMessage({ type: 'SIGNBRIDGE_CMD', cmd: e.target.checked ? 'resume' : 'pause' }, '*');
     });
 
@@ -316,7 +332,7 @@ const SignBridgeOverlay = (() => {
     // TTS toggle
     document.getElementById('sb-tts-btn').addEventListener('click', () => {
       _applyTTS(!_ttsEnabled);
-      chrome.storage.sync.set({ ttsEnabled: _ttsEnabled });
+      _safeSet({ ttsEnabled: _ttsEnabled });
       if (!_ttsEnabled) SignBridgeTTS.stop();
     });
 
@@ -324,10 +340,9 @@ const SignBridgeOverlay = (() => {
     document.querySelectorAll('.sb-recog-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const mode = btn.dataset.mode;
-        chrome.storage.sync.set({ recognitionMode: mode });
-        chrome.runtime.sendMessage({ type: 'SETTINGS_UPDATED', key: 'recognitionMode', value: mode }).catch(() => {});
+        _safeSet({ recognitionMode: mode });
+        _safeMsg({ type: 'SETTINGS_UPDATED', key: 'recognitionMode', value: mode });
         setRecogMode(mode);
-        // Relay to motion classifier via content.js storage listener
       });
     });
 
@@ -360,7 +375,7 @@ const SignBridgeOverlay = (() => {
   const _applyWordMode = (enabled) => {
     _wordMode = enabled;
     SignBridgeTranscript.setWordMode(enabled);
-    chrome.storage.sync.set({ wordMode: enabled });
+    _safeSet({ wordMode: enabled });
   };
 
   const _applyTTS = (enabled) => {
@@ -372,7 +387,7 @@ const SignBridgeOverlay = (() => {
 
   // ── Public: Update Gesture Display ───────────────────────────────────────────
 
-  const updateGesture = ({ gesture, confidence, stability, isCommitted }) => {
+  const updateGesture = ({ gesture, label, confidence, stability, isCommitted }) => {
     if (!rootEl || !_isEnabled) return;
 
     const letterEl = document.getElementById('sb-gesture-letter');
@@ -391,7 +406,8 @@ const SignBridgeOverlay = (() => {
     }
 
     letterEl.textContent = gesture;
-    statusEl.textContent = isCommitted ? '\u2713 Committed' : `Stability: ${Math.round(stability * 100)}%`;
+    const labelText = label ? label : (isCommitted ? '\u2713 Committed' : `Stability: ${Math.round(stability * 100)}%`);
+    statusEl.textContent = labelText;
 
     const pct = Math.round(confidence * 100);
     barEl.style.width = pct + '%';
@@ -420,9 +436,6 @@ const SignBridgeOverlay = (() => {
     const W = skeletonCanvas.width;
     const H = skeletonCanvas.height;
     skeletonCtx.clearRect(0, 0, W, H);
-
-    skeletonCtx.fillStyle = 'rgba(139, 92, 246, 0.04)';
-    skeletonCtx.fillRect(0, 0, W, H);
 
     const CONNECTIONS = [
       [0,1],[1,2],[2,3],[3,4],
@@ -556,11 +569,25 @@ const SignBridgeOverlay = (() => {
     });
   };
 
+  /**
+   * Set the stream for the camera preview video element.
+   */
+  const setVideoStream = (stream) => {
+    const video = document.getElementById('sb-camera-video');
+    if (video) {
+      video.srcObject = stream;
+      video.onloadedmetadata = () => {
+        video.play().catch(e => console.error('[SignBridge] Preview play failed:', e));
+      };
+    }
+  };
+
   return Object.freeze({
     createOverlay,
     updateGesture,
     drawSkeleton,
     setCameraStatus,
+    setVideoStream,
     flashBufferReset,
     flashSignCommit,
     setRecogMode,

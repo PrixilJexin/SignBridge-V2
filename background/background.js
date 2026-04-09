@@ -126,4 +126,90 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     });
     return false;
   }
+  // Content script → background: start MediaPipe via offscreen document
+  if (msg.type === 'INJECT_BRIDGE' && sender.tab?.id) {
+    const tabId = sender.tab.id;
+    _offscreenTabId = tabId;
+    _ensureOffscreen().catch(err => {
+      console.error('[SignBridge] Offscreen creation failed:', err);
+      chrome.tabs.sendMessage(tabId, {
+        type: 'SIGNBRIDGE_ERROR',
+        message: 'Offscreen document failed to start: ' + err.message,
+      }).catch(() => {});
+    });
+    return false;
+  }
+
+  // Content script → offscreen: relay compressed JPEG camera frame
+  // content.js sends ~10fps JPEG frames (~10-15KB each) via structured clone.
+  // Background forwards them directly to the offscreen document.
+  if (msg.type === 'CAMERA_FRAME') {
+    chrome.runtime.sendMessage({ type: 'CAMERA_FRAME', data: msg.data }).catch(() => {});
+    return false;
+  }
+
+  // Offscreen → background → content: MediaPipe is ready
+  if (msg.type === 'OFFSCREEN_READY') {
+    if (_offscreenTabId) {
+      chrome.tabs.sendMessage(_offscreenTabId, {
+        type: 'SIGNBRIDGE_READY',
+        source: 'signbridge-bridge',
+      }).catch(() => {});
+    }
+    return false;
+  }
+
+  // Offscreen → background → content: landmark data (tiny payload, ~21×3 floats)
+  if (msg.type === 'OFFSCREEN_LANDMARKS') {
+    if (_offscreenTabId) {
+      chrome.tabs.sendMessage(_offscreenTabId, {
+        type:      'SIGNBRIDGE_LANDMARKS',
+        source:    'signbridge-bridge',
+        landmarks:  msg.landmarks,
+        landmarks2: msg.landmarks2,
+        handedness: msg.handedness,
+        timestamp:  msg.timestamp,
+      }).catch(() => {});
+    }
+    return false;
+  }
+
+  // Offscreen → background → content: error
+  if (msg.type === 'OFFSCREEN_ERROR') {
+    if (_offscreenTabId) {
+      chrome.tabs.sendMessage(_offscreenTabId, {
+        type: 'SIGNBRIDGE_ERROR',
+        source: 'signbridge-bridge',
+        message: msg.message,
+      }).catch(() => {});
+    }
+    return false;
+  }
 });
+
+// ─── Offscreen Document Management ───────────────────────────────────────────
+
+/** tabId currently served by the offscreen document */
+let _offscreenTabId = null;
+
+const OFFSCREEN_URL = chrome.runtime.getURL('offscreen/offscreen.html');
+
+async function _ensureOffscreen() {
+  // Check if an offscreen document already exists
+  const existing = await chrome.runtime.getContexts({
+    contextTypes: ['OFFSCREEN_DOCUMENT'],
+  });
+  const alreadyOpen = existing.some(ctx => ctx.documentUrl === OFFSCREEN_URL);
+
+  if (!alreadyOpen) {
+    await chrome.offscreen.createDocument({
+      url:           OFFSCREEN_URL,
+      reasons:       ['USER_MEDIA'],
+      justification: 'Camera access for ASL hand-sign recognition via MediaPipe Hands',
+    });
+    console.log('[SignBridge] Offscreen document created.');
+  } else {
+    console.log('[SignBridge] Offscreen document already running — reusing.');
+  }
+}
+

@@ -74,6 +74,14 @@ const SignBridgeClassifier = (() => {
     isExtended(lm, PINKY_TIP,  PINKY_PIP),
   ];
 
+  const wristZone = (y) => {
+    if (y < 0.30) return 'top';
+    if (y < 0.40) return 'forehead';
+    if (y < 0.55) return 'chin';
+    if (y < 0.72) return 'chest';
+    return 'low';
+  };
+
   // ── Rule Engine ──────────────────────────────────────────────────────────────
 
   /**
@@ -95,6 +103,7 @@ const SignBridgeClassifier = (() => {
     const thumbTipY = lm[THUMB_TIP].y;
     const thumbTipX = lm[THUMB_TIP].x;
     const idxTipX   = lm[INDEX_TIP].x;
+    const startZone = wristZone(raw[WRIST].y); // use raw y for absolute zone
 
     const c = []; // candidates
 
@@ -136,6 +145,23 @@ const SignBridgeClassifier = (() => {
       if (thumbIdx > 0.30 && thumbIdx < 0.65) {
         c.push({ gesture: 'FINE', score: 0.76, type: 'sign', label: '👌 Fine' });
       }
+    }
+
+    // ── WATER (W-hand: 3 fingers up, thumb+pinky curled) ──
+    if (!th && ix && mi && ri && !pi) {
+      if (idxMid > 0.15 && midTipY < lm[WRIST].y) {
+         c.push({ gesture: 'WATER', score: 0.85, type: 'sign', label: '💧 Water' });
+      }
+    }
+
+    // ── MOTHER (Open hand, thumb near chin) ──
+    if (th && ix && mi && ri && pi && startZone === 'chin') {
+      c.push({ gesture: 'MOTHER', score: 0.82, type: 'sign', label: '👩 Mother' });
+    }
+
+    // ── FATHER (Open hand, thumb near forehead) ──
+    if (th && ix && mi && ri && pi && startZone === 'forehead') {
+      c.push({ gesture: 'FATHER', score: 0.82, type: 'sign', label: '👨 Father' });
     }
 
     // ════════════════════════════════════════════════════════════════════════
@@ -349,7 +375,8 @@ const SignBridgeClassifier = (() => {
     }
 
     const topGesture = candidates[0].gesture;
-    const rawScore = candidates[0].score;
+    const topLabel   = candidates[0].label || null;
+    const rawScore   = candidates[0].score;
 
     // Sliding window
     history.push(topGesture);
@@ -386,6 +413,7 @@ const SignBridgeClassifier = (() => {
 
     return {
       gesture: topGesture,
+      label: topLabel,
       confidence,
       stability,
       isCommitted,

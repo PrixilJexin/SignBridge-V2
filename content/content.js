@@ -109,42 +109,89 @@
     }
   });
 
-  // ── Inject bridge.js into PAGE context ───────────────────────────────────────
-
-  const injectBridge = () => {
-    const existing = document.querySelector('script[data-sb-bridge]');
-    if (existing) {
-      console.log(TAG, 'Bridge already injected.');
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = chrome.runtime.getURL('content/bridge.js');
-    script.dataset.sbBridge = '1';
-    script.onload = () => {
-      console.log(TAG, 'bridge.js loaded into page context.');
-      script.remove();
-    };
-    script.onerror = (e) => {
-      console.error(TAG, 'bridge.js injection failed:', e);
-      SignBridgeOverlay.setCameraStatus(false, 'Bridge Error');
-    };
-    (document.head || document.documentElement).appendChild(script);
-  };
-
-  injectBridge();
-
-  // ── Listen for messages from bridge (PAGE → EXTENSION) ───────────────────────
+  // ── Camera capture (runs in content script context = Meet's camera permission) ──
+  // Content scripts run at meet.google.com and inherit its camera permissions.
+  // We capture frames here and forward them to the offscreen document (which runs
+  // MediaPipe) rather than the other way around — avoids a separate extension
+  // camera permission prompt.
 
   let bridgeReady = false;
   let lastLandmarkTime = 0;
   let noLandmarkFrames = 0;
 
+  // First, spin up the offscreen document (MediaPipe side)
+  chrome.runtime.sendMessage({ type: 'INJECT_BRIDGE' }).catch(() => {});
+
+  // Wait a moment for offscreen to start, then begin sending frames
+  await new Promise(r => setTimeout(r, 2000));
+
+  let _camStream = null;
+  let _camVideo  = null;
+  try {
+    _camStream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: 'user' },
+      audio: false,
+    });
+    _camVideo = document.createElement('video');
+    _camVideo.srcObject  = _camStream;
+    _camVideo.autoplay   = true;
+    _camVideo.muted      = true;
+    _camVideo.playsInline = true;
+    _camVideo.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;';
+    document.body.appendChild(_camVideo);
+    await _camVideo.play().catch(() => {});
+    SignBridgeOverlay.setVideoStream(_camStream);
+    SignBridgeOverlay.setCameraStatus(true, 'Camera Active');
+
+    // Wait for data but don't hang indefinitely
+    await Promise.race([
+      new Promise(r => _camVideo.addEventListener('loadeddata', r, { once: true })),
+      new Promise(r => setTimeout(r, 1000))
+    ]);
+    console.log(TAG, `Camera ready — videoWidth:${_camVideo.videoWidth} videoHeight:${_camVideo.videoHeight}`);
+  } catch (camErr) {
+    console.error(TAG, 'Camera access failed:', camErr);
+    SignBridgeOverlay.setCameraStatus(false, 'Camera error: ' + camErr.message.slice(0, 25));
+  }
+
+  if (_camVideo) {
+    const _fc = new OffscreenCanvas(320, 240);
+    const _fctx = _fc.getContext('2d');
+    let _fi = 0;
+    let _sending = false;
+
+    const _frameTick = async () => {
+      if (!_sending && _camVideo.readyState >= 2) {
+        _fi++;
+        if (_fi % 3 === 0) {
+          _sending = true;
+          try {
+            _fctx.drawImage(_camVideo, 0, 0, 320, 240);
+            const blob = await _fc.convertToBlob({ type: 'image/jpeg', quality: 0.65 });
+            const ab   = await blob.arrayBuffer();
+            const uint8 = new Uint8Array(ab);
+            // Convert to plain array for maximum compatibility across message passing
+            const plainArr = Array.from(uint8);
+            if (_fi % 90 === 3) console.log(TAG, `Sending frame #${_fi}, size: ${plainArr.length} items`);
+            chrome.runtime.sendMessage({ type: 'CAMERA_FRAME', data: plainArr }).catch(() => {});
+          } catch (frameErr) {
+            if (_fi < 30) console.error(TAG, 'Frame capture error:', frameErr);
+          }
+          _sending = false;
+        }
+      }
+      requestAnimationFrame(_frameTick);
+    };
+    requestAnimationFrame(_frameTick);
+  }
+
+  // ── Listen for messages from bridge (PAGE → EXTENSION) ───────────────────────
+
   window.addEventListener('message', (event) => {
-    // Only accept messages from the same page
     if (event.source !== window) return;
     const data = event.data;
     if (!data || data.source !== 'signbridge-bridge') return;
+
 
     // ── READY ──────────────────────────────────────────────────────────────────
     if (data.type === 'SIGNBRIDGE_READY') {
@@ -163,66 +210,61 @@
 
     // ── LANDMARKS ─────────────────────────────────────────────────────────────
     if (data.type === 'SIGNBRIDGE_LANDMARKS') {
-      if (!SignBridgeOverlay.isEnabled) return;
-
-      lastLandmarkTime = Date.now();
-      const { landmarks, landmarks2 } = data;
-      const recogMode = SignBridgeMotionClassifier.getMode(); // 'both'|'signs'|'spell'
-
-      // ── Tier 2: Motion / Dynamic Sign Classifier ──────────────────────────
-      let motionResult = { gesture: null, confidence: 0, isCommitted: false, suppressLetters: false };
-      if (recogMode !== 'spell' && SignBridgeMotionClassifier.isActive()) {
-        motionResult = SignBridgeMotionClassifier.addFrame(landmarks, landmarks2);
-      }
-
-      // ── Tier 1: Static Letter + Word Classifier ───────────────────────────
-      // Suppressed during sign motion window to prevent garbled letters
-      let letterResult = { gesture: 'NOTHING', confidence: 0, isCommitted: false };
-      if (recogMode !== 'signs' && !motionResult.suppressLetters) {
-        letterResult = SignBridgeClassifier.classify(landmarks);
-      }
-
-      // ── Priority: sign > letter ───────────────────────────────────────────
-      const signFired = motionResult.isCommitted;
-      const activeResult = signFired ? letterResult : letterResult; // for gesture display
-
-      // Update gesture display (letter classifier drives the live badge)
-      SignBridgeOverlay.updateGesture(letterResult);
-
-      // ── Draw skeleton ─────────────────────────────────────────────────────
-      if (landmarks) {
-        noLandmarkFrames = 0;
-        SignBridgeOverlay.drawSkeleton(landmarks, landmarks2);
-      } else {
-        noLandmarkFrames++;
-        if (noLandmarkFrames > 30) {
-          const cvs = document.getElementById('sb-skeleton-canvas');
-          if (cvs) cvs.getContext('2d').clearRect(0, 0, cvs.width, cvs.height);
-        }
-      }
-
-      // ── NOTHING cooldown → reset letter buffer ────────────────────────────
-      if (letterResult.shouldResetBuffer) {
-        const discarded = SignBridgeTranscript.resetBuffer();
-        SignBridgeOverlay.flashBufferReset();
-        if (discarded) console.log(TAG, `Buffer reset — discarded: "${discarded}"`);
-      }
-
-      // ── Commit: sign takes priority ───────────────────────────────────────
-      if (signFired) {
-        // Dynamic sign committed — display with teal sign animation
-        SignBridgeOverlay.flashSignCommit(motionResult.emoji, motionResult.ttsOutput);
-        SignBridgeTranscript.addSign(motionResult.ttsOutput, motionResult.confidence, SignBridgeOverlay.ttsEnabled);
-      } else if (letterResult.isCommitted) {
-        // Letter or static-sign committed by Tier 1
-        const isTier1Sign = !!letterResult.top3?.[0]?.type;
-        if (isTier1Sign) {
-          SignBridgeOverlay.flashSignCommit(letterResult.top3[0].label?.split(' ')[0], letterResult.gesture);
-        }
-        SignBridgeTranscript.addGesture(letterResult.gesture, letterResult.confidence, SignBridgeOverlay.ttsEnabled);
-      }
+      _processLandmarks(data);
     }
   });
+
+  // Shared landmark processing — called from both window.postMessage (bridge.js)
+  // and chrome.runtime.onMessage (offscreen document via background.js).
+  function _processLandmarks(data) {
+    if (!SignBridgeOverlay.isEnabled) return;
+
+    lastLandmarkTime = Date.now();
+    const { landmarks, landmarks2 } = data;
+    const recogMode = SignBridgeMotionClassifier.getMode();
+
+    let motionResult = { gesture: null, confidence: 0, isCommitted: false, suppressLetters: false };
+    if (recogMode !== 'spell' && SignBridgeMotionClassifier.isActive()) {
+      motionResult = SignBridgeMotionClassifier.addFrame(landmarks, landmarks2);
+    }
+
+    let letterResult = { gesture: 'NOTHING', confidence: 0, isCommitted: false };
+    if (recogMode !== 'signs' && !motionResult.suppressLetters) {
+      letterResult = SignBridgeClassifier.classify(landmarks);
+    }
+
+    const signFired = motionResult.isCommitted;
+    SignBridgeOverlay.updateGesture(letterResult);
+
+    if (landmarks) {
+      noLandmarkFrames = 0;
+      SignBridgeOverlay.drawSkeleton(landmarks, landmarks2);
+    } else {
+      noLandmarkFrames++;
+      if (noLandmarkFrames > 30) {
+        const cvs = document.getElementById('sb-skeleton-canvas');
+        if (cvs) cvs.getContext('2d').clearRect(0, 0, cvs.width, cvs.height);
+      }
+    }
+
+    if (letterResult.shouldResetBuffer) {
+      const discarded = SignBridgeTranscript.resetBuffer();
+      SignBridgeOverlay.flashBufferReset();
+      if (discarded) console.log(TAG, `Buffer reset — discarded: "${discarded}"`);
+    }
+
+    if (signFired) {
+      SignBridgeOverlay.flashSignCommit(motionResult.emoji, motionResult.ttsOutput);
+      SignBridgeTranscript.addSign(motionResult.ttsOutput, motionResult.confidence, SignBridgeOverlay.ttsEnabled);
+    } else if (letterResult.isCommitted) {
+      const isTier1Sign = !!letterResult.top3?.[0]?.type;
+      if (isTier1Sign) {
+        SignBridgeOverlay.flashSignCommit(letterResult.top3[0].label?.split(' ')[0], letterResult.gesture);
+      }
+      SignBridgeTranscript.addGesture(letterResult.gesture, letterResult.confidence, SignBridgeOverlay.ttsEnabled);
+    }
+  }
+
 
   // ── Watchdog: nudge if no landmarks arrive ────────────────────────────────────
 
@@ -264,7 +306,28 @@
     if (msg.type === 'SETTINGS_UPDATED') {
       // Settings are already handled via chrome.storage.onChanged above
     }
+
+    // ── Messages forwarded from the offscreen document via background.js ──────
+    // These mirror the window.postMessage protocol used by the old bridge.js.
+    if (msg.type === 'SIGNBRIDGE_READY') {
+      bridgeReady = true;
+      SignBridgeOverlay.setCameraStatus(true, 'Camera Active');
+      console.log(TAG, 'Offscreen bridge ready — MediaPipe is running.');
+      return false;
+    }
+
+    if (msg.type === 'SIGNBRIDGE_ERROR') {
+      console.error(TAG, 'Bridge error:', msg.message);
+      SignBridgeOverlay.setCameraStatus(false, 'Error: ' + msg.message.slice(0, 30));
+      return false;
+    }
+
+    if (msg.type === 'SIGNBRIDGE_LANDMARKS') {
+      _processLandmarks(msg);
+      return false;
+    }
   });
+
 
   console.log(TAG, `Initialised on ${platform}`);
 })();

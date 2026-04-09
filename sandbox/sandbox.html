@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<!--
+  SignBridge Sandbox Page
+  Loaded as a sandboxed iframe inside offscreen.html.
+  This page CAN use eval() (via "sandbox" CSP key in manifest.json).
+  It CANNOT use chrome.* APIs — all communication is via window.postMessage.
+-->
+<html>
+<head><meta charset="utf-8" /><title>SignBridge Sandbox</title></head>
+<body>
+  <script src="../libs/mediapipe/hands.js"></script>
+  <script src="sandbox.js"></script>
+</body>
+</html>

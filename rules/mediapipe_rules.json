@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": { "extensionPath": "/libs/mediapipe/hands_solution_packed_assets.data" }
+    },
+    "condition": {
+      "urlFilter": "*/hands_solution_packed_assets.data*",
+      "resourceTypes": ["xmlhttprequest", "other"]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": { "extensionPath": "/libs/mediapipe/hand_landmark_full.tflite" }
+    },
+    "condition": {
+      "urlFilter": "*/hand_landmark_full.tflite*",
+      "resourceTypes": ["xmlhttprequest", "other"]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": { "extensionPath": "/libs/mediapipe/hand_landmark_lite.tflite" }
+    },
+    "condition": {
+      "urlFilter": "*/hand_landmark_lite.tflite*",
+      "resourceTypes": ["xmlhttprequest", "other"]
+    }
+  },
+  {
+    "id": 4,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": { "extensionPath": "/libs/mediapipe/hands.binarypb" }
+    },
+    "condition": {
+      "urlFilter": "*/hands.binarypb*",
+      "resourceTypes": ["xmlhttprequest", "other"]
+    }
+  },
+  {
+    "id": 5,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": { "extensionPath": "/libs/mediapipe/hands_solution_simd_wasm_bin.wasm" }
+    },
+    "condition": {
+      "urlFilter": "*/hands_solution_simd_wasm_bin.wasm*",
+      "resourceTypes": ["xmlhttprequest", "other"]
+    }
+  },
+  {
+    "id": 6,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": { "extensionPath": "/libs/mediapipe/hands_solution_wasm_bin.wasm" }
+    },
+    "condition": {
+      "urlFilter": "*/hands_solution_wasm_bin.wasm*",
+      "resourceTypes": ["xmlhttprequest", "other"]
+    }
+  }
+]

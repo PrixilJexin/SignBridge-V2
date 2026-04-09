@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<!--
+  SignBridge Offscreen Document
+  Hosts the sandboxed MediaPipe iframe and relays camera frames / landmarks
+  between the content script (via chrome.runtime) and the sandbox (via postMessage).
+-->
+<html>
+<head><meta charset="utf-8" /><title>SignBridge Offscreen</title></head>
+<body>
+  <!-- Sandboxed page that runs MediaPipe (eval allowed inside sandbox CSP) -->
+  <iframe id="sb-sandbox" src="../sandbox/sandbox.html" sandbox="allow-scripts allow-same-origin"></iframe>
+  <script src="offscreen.js"></script>
+</body>
+</html>
